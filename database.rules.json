@@ -3,17 +3,14 @@
     ".read": false,
     ".write": false,
     "rooms": {
-      "$room": {
-        ".read": true,
-        ".write": "!data.exists() && newData.child('pin').isString() && newData.child('menu').exists()",
-        "title":  { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "closed": { ".write": true, ".validate": "newData.isBoolean()" },
-        "orders": {
-          ".write": true,
-          "$p": {
-            ".validate": "newData.hasChildren(['at']) || !newData.exists()",
-            "name": { ".validate": "newData.isString() && newData.val().length <= 12" }
-          }
+      "$app": {
+        "$room": {
+          ".read": true,
+          "meta": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['title','pin','app']) && newData.child('title').isString() && newData.child('title').val().length <= 40"
+          },
+          "data": { ".write": true }
         }
       }
     }

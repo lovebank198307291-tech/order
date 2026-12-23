@@ -1,0 +1,93 @@
+/* ===== 공통 틀 스타일 (hub.css) — 모든 앱이 같이 씀 ===== */
+:root{--g:#0e7a3e;--g2:#0b5d31;--g3:#e7f4ec;--bg:#f4f6f3;--card:#fff;--tx:#18201b;--sub:#66716a;--line:#e3e8e4;--red:#e0352b;--pur:#6a4bc4;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+body.hub-dockpad{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:16px}
+a{color:var(--g2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto}
+main{padding:14px;max-width:720px;margin:0 auto}
+
+/* 상단 바 */
+.hub-top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.hub-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:0 auto}
+.hub-bar h1{font-size:22px;line-height:1.15;margin:0;font-weight:900;letter-spacing:-.5px}
+.hub-bar .s{font-size:12px;opacity:.8;margin-top:2px}
+.hub-right{display:flex;gap:6px;align-items:center;flex:none}
+.hub-live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.15);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.hub-live i{width:8px;height:8px;border-radius:50%;background:var(--yel)}
+.hub-live.on i{background:#5dff9b;animation:hubpl 1.6s infinite}
+@keyframes hubpl{0%{box-shadow:0 0 0 0 rgba(93,255,155,.7)}70%{box-shadow:0 0 0 8px rgba(93,255,155,0)}}
+.hub-hbtn{min-width:44px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);font-size:13px;font-weight:800;padding:0 10px;color:#fff}
+.hub-home{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-weight:900;flex:none}
+.hub-name{width:100%;height:48px;border-radius:14px;border:0;padding:0 14px;font-weight:700;background:rgba(255,255,255,.96);color:#18201b;margin-top:12px}
+.hub-demo{background:#fff3d6;color:#7a5200;padding:10px 16px;font-size:13px;text-align:center}
+
+/* 카드 · 상자 */
+.sec{font-size:13px;font-weight:800;color:var(--sub);margin:6px 4px 10px}
+.box{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,60,35,.07)}
+.big{font-size:40px;line-height:1.05;font-weight:900;color:var(--g2);letter-spacing:-1px}
+.lab{font-size:13px;color:var(--sub);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}
+.note{background:#fff7e6;color:#8a5a00;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.note.r{background:#ffecea;color:#a3221a}
+.empty{text-align:center;color:var(--sub);padding:32px 10px;font-size:14px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;color:#fff;background:var(--g)}
+
+/* 버튼 */
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.btn{min-height:50px;border-radius:14px;background:var(--g3);color:var(--g2);font-weight:800;font-size:15px;padding:0 12px}
+.btn.pri{background:var(--g);color:#fff;font-size:16px}
+.btn.del{background:#ffecea;color:var(--red)}
+.btn.full,.btns .pri{grid-column:1/-1}
+.seg{display:flex;background:var(--g3);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{flex:1;min-height:42px;border-radius:11px;font-size:14px;font-weight:800;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--g2)}
+.tg{width:50px;height:30px;border-radius:15px;background:#b9c4bd;position:relative;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--g)}.tg.on::after{left:23px}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;gap:8px}
+
+/* 입력 */
+.fld{display:block;font-size:13px;font-weight:800;color:var(--sub);margin:12px 2px 6px}
+.in{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;outline:none;background:#fff;color:var(--tx)}
+.in:focus{border-color:var(--g)}
+textarea.in{min-height:150px;line-height:1.55}
+.hint{font-size:12.5px;color:var(--sub);margin:6px 2px 0}
+
+/* 아래 통합 조작 바 */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:696px;margin:0 auto;background:#14201a;color:#fff;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dock-sum{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px;gap:8px}
+.dock-sum small{font-size:11px;opacity:.65;display:block}
+.dock-sum .t{font-size:22px;font-weight:900}
+.dock-sum .c{font-size:12px;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:999px;font-weight:700}
+.dock-tabs{display:flex;padding:0 6px 6px;gap:4px}
+.dock-tabs button{flex:1;min-height:48px;border-radius:18px;font-size:13px;font-weight:800;opacity:.6}
+.dock-tabs button.on{opacity:1;background:var(--g)}
+.pg{display:none}.pg.on{display:block}
+
+/* 시트 · 토스트 · 큰 화면 */
+.hub-mdl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.hub-mdl.on{display:flex}
+.hub-sheet{background:#fff;width:100%;max-width:720px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.hub-sheet h3{font-size:19px;margin:0 0 10px}
+.hub-link{background:var(--g3);border-radius:14px;padding:12px;font-size:14px;word-break:break-all;color:var(--g2);font-weight:700}
+.hub-toast{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);background:rgba(20,32,26,.94);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.25s;z-index:90;pointer-events:none;white-space:nowrap}
+.hub-toast.on{opacity:1}
+.hub-show{position:fixed;inset:0;background:#fff;z-index:70;display:none;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
+.hub-show.on{display:flex}
+.hub-show .sl{flex:1;overflow:auto}
+
+/* 방 만들기 첫 화면 */
+.hub-hero{background:linear-gradient(160deg,var(--g2),var(--g) 70%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 20px 30px}
+.hub-hero h1{font-size:34px;line-height:1.1;margin:8px 0 0}
+.hub-hero p{opacity:.9;margin:8px 0 0}
+.hub-rl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hub-rl:last-child{border:0}
+.hub-rl a{color:var(--tx);text-decoration:none;font-weight:800;flex:1}
+.hub-rl small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.hub-x{font-size:12px;color:var(--red);font-weight:700;padding:6px 8px}

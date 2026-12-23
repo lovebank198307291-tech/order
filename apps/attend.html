@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>참석 조사</title>
+<meta name="description" content="참석·불참·미정을 누르면 인원과 명단이 실시간으로 모여요">
+<meta name="hub-icon" content="🙋">
+<link rel="stylesheet" href="../hub.css">
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick button{min-height:84px;border-radius:18px;background:var(--card);box-shadow:0 2px 10px rgba(20,60,35,.08);font-weight:900;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pick button i{font-style:normal;font-size:26px}
+.pick button.on{background:var(--g);color:#fff}
+.pick button.no.on{background:var(--red)}
+.pick button.mb.on{background:#d9822b}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--g3);margin:12px 0 4px}
+.bar span{display:block}
+.grp{margin-top:12px}.grp h4{margin:0 0 6px;font-size:14px}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.names span{background:var(--g3);color:var(--g2);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.q{font-size:18px;font-weight:900;margin:2px 2px 12px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="dock hide">
+  <div class="dock-sum"><div><small>참석 (실시간)</small><div class="t" id="dT">0명</div></div><div class="c" id="dC">응답 0명</div></div>
+  <div class="dock-tabs"><button class="on" data-p="mine">내 응답</button><button data-p="all">전체 현황</button></div>
+</div>
+<script src="../hub.js"></script>
+<script>
+{
+const {esc}=Hub,$=i=>document.getElementById(i);
+const OPTS=[["yes","참석","🙆"],["no","불참","🙅"],["mb","미정","🤔"]];
+let R=null;
+Hub.start({
+ app:"attend",title:"참석 조사",desc:"참석·불참·미정을 누르면 인원과 명단이 실시간으로 모여요.",shareMsg:"참석 여부 눌러 주세요",
+ roomTitle:()=>Hub.today()+" 회식 참석",
+ setup:{html:`<label class="fld" for="sQ">질문 (선택)</label><input class="in" id="sQ" placeholder="예: 금요일 저녁 7시 회식 오시나요?" maxlength="60">`,
+  read(el){return{q:el.querySelector("#sQ").value.trim()}}},
+ onRoom(room){R=room;
+  $("app").innerHTML=`<section class="pg on" id="pg-mine"><div class="q" id="q"></div><div class="pick" id="pick">${OPTS.map(([k,t,i])=>`<button class="${k}" data-v="${k}"><i>${i}</i>${t}</button>`).join("")}</div>
+   <label class="fld" for="memo">한마디 (선택)</label><input class="in" id="memo" maxlength="40" placeholder="예: 30분 늦어요"></section>
+   <section class="pg" id="pg-all"><div class="box" id="sum"></div></section>`;
+  let t;$("memo").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{const m=mine();if(m.v)save(m.v)},500)});
+  room.onChange(render)},
+ onName(){const m=mine();if(m.v)save(m.v)}
+});
+const ppl=()=>(R.data.people)||{};
+const mine=()=>ppl()[R.pid]||{};
+function save(v){if(R.data._closed&&!R.isAdmin){Hub.toast("마감됐어요");return}if(!R.name){Hub.toast("먼저 이름을 써 주세요");$("hub-name").focus();return}
+ const d={name:R.name,v,memo:$("memo").value.trim(),at:Date.now()};R.data.people=R.data.people||{};R.data.people[R.pid]=d;render(R);R.set("people/"+R.pid,d)}
+function render(room){const P=Object.entries(ppl()),m=mine();
+ $("q").textContent=room.meta.q||"참석하시나요?";
+ document.querySelectorAll("#pick button").forEach(b=>b.classList.toggle("on",b.dataset.v===m.v));
+ if(document.activeElement!==$("memo"))$("memo").value=m.memo||"";
+ if(m.name)room.name=m.name;
+ const by=k=>P.filter(([,p])=>p.v===k),n=P.length||1;
+ $("sum").innerHTML=`<div class="lab">참석</div><div class="big">${by("yes").length}명</div>
+  <div class="bar">${[["yes","var(--g)"],["mb","#d9822b"],["no","var(--red)"]].map(([k,c])=>`<span style="width:${by(k).length/n*100}%;background:${c}"></span>`).join("")}</div>
+  <div class="lab">응답 ${P.length}명 · 미정 ${by("mb").length} · 불참 ${by("no").length}</div>
+  ${OPTS.map(([k,t])=>`<div class="grp"><h4>${t} ${by(k).length}</h4><div class="names">${by(k).map(([,p])=>`<span>${esc(p.name)}${p.memo?" · "+esc(p.memo):""}</span>`).join("")||'<span style="background:none;color:var(--sub)">없음</span>'}</div></div>`).join("")}
+  <div class="btns"><button class="btn pri" data-act="copy">명단 복사</button><button class="btn full" data-act="share">링크 보내기</button></div>`;
+ $("dT").textContent=by("yes").length+"명";$("dC").textContent="응답 "+P.length+"명";
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!R)return;
+ if(b.dataset.v)return save(b.dataset.v);
+ if(b.dataset.p){document.querySelectorAll(".pg").forEach(x=>x.classList.toggle("on",x.id==="pg-"+b.dataset.p));document.querySelectorAll(".dock-tabs button").forEach(x=>x.classList.toggle("on",x===b));return}
+ if(b.dataset.act==="share")return R.share();
+ if(b.dataset.act==="copy"){const P=Object.values(ppl());return Hub.copy([`[${R.meta.title}]`,...OPTS.map(([k,t])=>`${t} ${P.filter(p=>p.v===k).length}명: ${P.filter(p=>p.v===k).map(p=>p.name).join(", ")}`)].join("\n"))}
+});
+}
+</script>
+</body>
+</html>
