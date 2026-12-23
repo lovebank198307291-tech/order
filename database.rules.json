@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": "!data.exists() && newData.child('pin').isString() && newData.child('menu').exists()",
+        "title":  { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "closed": { ".write": true, ".validate": "newData.isBoolean()" },
+        "orders": {
+          ".write": true,
+          "$p": {
+            ".validate": "newData.hasChildren(['at']) || !newData.exists()",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 12" }
+          }
+        }
+      }
+    }
+  }
+}
