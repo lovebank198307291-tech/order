@@ -36,8 +36,8 @@
 const {esc}=Hub,$=i=>document.getElementById(i);
 /* apps 폴더의 HTML을 자동으로 찾아요 (GitHub Pages일 때). 안 되면 apps.json 목록을 써요. */
 async function listApps(){
-  const m=location.hostname.match(/^([^.]+)\.github\.io$/),repo=location.pathname.split("/").filter(Boolean)[0];
-  if(m&&repo){try{const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/apps`);if(r.ok){const j=await r.json();return j.filter(f=>f.type==="file"&&/\.html$/.test(f.name)&&!f.name.startsWith("_")).map(f=>f.name)}}catch(e){}}
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/),seg=location.pathname.replace(/[^/]*$/,"").split("/").filter(Boolean),repo=seg[0],sub=seg.slice(1).concat("apps").join("/");
+  if(m&&repo){try{const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/${sub}`);if(r.ok){const j=await r.json();return j.filter(f=>f.type==="file"&&/\.html$/.test(f.name)&&!f.name.startsWith("_")).map(f=>f.name)}}catch(e){}}
   try{const r=await fetch("apps.json",{cache:"no-store"});if(r.ok)return (await r.json()).filter(n=>!n.startsWith("_"))}catch(e){}
   return [];
 }

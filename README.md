@@ -4,7 +4,7 @@
 **공통 틀은 한 번만 올려 두고, 새로 필요한 건 앱 HTML 하나만 만들어 `apps` 폴더에 올리면 끝**이에요.
 
 ```
-order/                  ← 이 저장소
+family-home/order/      ← 이 폴더
 ├─ index.html           메인 화면 (apps 폴더의 앱이 자동으로 목록에 떠요)
 ├─ hub.js               공통 틀: 방 만들기·링크 공유·총무 비밀번호·마감·실시간 저장
 ├─ hub.css              공통 디자인 (색·버튼·카드·아래 조작 바)
@@ -16,14 +16,14 @@ order/                  ← 이 저장소
    └─ _template.html    📝 새 앱 만들 때 쓰는 빈 틀 (목록엔 안 보임)
 ```
 
-주소: **https://lovebank198307291-tech.github.io/order/**
+주소: **https://lovebank198307291-tech.github.io/family-home/order/**
 
 ---
 
 ## 처음 한 번만
 
-### 1. GitHub Pages 켜기
-저장소 **Settings → Pages** → Branch **main / (root)** → Save
+### 1. GitHub Pages
+family-home 저장소는 이미 Pages가 켜져 있어서 따로 할 일 없어요.
 
 ### 2. Firebase 만들기 (무료, 5분)
 1. https://console.firebase.google.com 에서 **프로젝트 추가** (애널리틱스는 사용 안 함)
