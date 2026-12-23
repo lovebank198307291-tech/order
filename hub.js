@@ -59,6 +59,15 @@ function show(h){ui();$("hub-show").innerHTML=h+'<button class="btn pri" style="
 function hideShow(){$("hub-show")&&$("hub-show").classList.remove("on")}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("복사했어요 · 카톡에 붙여넣기")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("복사했어요")}catch(_){toast("복사가 막혔어요")}a.remove()}}
 async function share(url,title,msg){const text=`[${title}] ${msg||"참여해 주세요"} 👇`;if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==="AbortError")return}}copy(text+"\n"+url)}
+/* QR 코드 — 방 링크를 큰 QR로 보여 주기 */
+async function qr(url,title){if(!window.qrcode)await load(BASE+"qr.js");if(!window.qrcode){toast("QR을 못 불러왔어요");return}
+ const q=qrcode(0,"M");q.addData(url);q.make();const img=q.createDataURL(10,4);
+ show(`<div class="sl" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">
+  <div style="font-size:15px;font-weight:800;color:var(--sub)">휴대폰 카메라로 찍으면 바로 열려요</div>
+  <h2 style="font-size:28px;line-height:1.2;color:var(--g2);margin:0">${esc(title)}</h2>
+  <img src="${img}" alt="QR 코드" style="width:min(78vw,360px);height:auto;image-rendering:pixelated;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.12)">
+  <div style="font-size:12.5px;color:var(--sub);word-break:break-all;max-width:360px">${esc(url)}</div>
+  <div style="font-size:13px;color:var(--sub)">QR 이미지를 길게 누르면 저장할 수 있어요</div></div>`)}
 function today(){const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`}
 
 /* ---------- 시작 ---------- */
@@ -96,13 +105,13 @@ async function create(){
  try{await Store.set("rooms/"+key+"/meta",{...extra,title,pin:ph,app:OPT.app,createdAt:Date.now()})}catch(e){console.error(e);toast("방을 못 만들었어요 · 설정 확인");return}
  LS.admin[key]=ph;LS.rooms[key]={app:OPT.app,title,at:Date.now()};saveLs();
  const url=location.origin+location.pathname+"#r-"+id;
- sheet(`<h3>방이 생겼어요 🎉</h3><div class="hub-link">${esc(url)}</div><div class="btns"><button class="btn pri" data-share="${esc(url)}" data-title="${esc(title)}">단톡방에 링크 보내기</button><button class="btn" data-copy="${esc(url)}">링크 복사</button><button class="btn" data-go="${esc(id)}">방으로 가기</button></div><div class="hint">총무 비밀번호는 이 폰에 기억돼요.</div>`);
+ sheet(`<h3>방이 생겼어요 🎉</h3><div class="hub-link">${esc(url)}</div><div class="btns"><button class="btn pri" data-share="${esc(url)}" data-title="${esc(title)}">단톡방에 링크 보내기</button><button class="btn" data-qr="${esc(url)}" data-title="${esc(title)}">QR 보여주기</button><button class="btn" data-copy="${esc(url)}">링크 복사</button><button class="btn full" data-go="${esc(id)}">방으로 가기</button></div><div class="hint">총무 비밀번호는 이 폰에 기억돼요.</div>`);
 }
 
 /* 방 안 */
 function enter(id){clearUI();const key=OPT.app+"/"+id;
  document.body.insertAdjacentHTML("afterbegin",`<header class="hub-top"><div class="hub-bar"><div style="display:flex;gap:10px;align-items:center"><a class="hub-home" href="#" aria-label="방 목록">‹</a><div><h1 id="hub-title">불러오는 중…</h1><div class="s" id="hub-sub"></div></div></div>
- <div class="hub-right"><div class="hub-live" id="hub-live"><i></i><span id="hub-livet">연결 중</span></div><button class="hub-hbtn" data-hub="admin" id="hub-adm">총무</button></div></div>
+ <div class="hub-right"><div class="hub-live" id="hub-live"><i></i><span id="hub-livet">연결 중</span></div><button class="hub-hbtn" data-hub="qr" aria-label="QR 보여주기">QR</button><button class="hub-hbtn" data-hub="admin" id="hub-adm">총무</button></div></div>
  <div class="wrap">${OPT.askName?'<input class="hub-name" id="hub-name" placeholder="내 이름 (예: 홍길동)" maxlength="12" autocomplete="nickname">':""}<div id="hub-slot"></div></div></header>`);
  document.querySelectorAll(".dock").forEach(e=>{e.classList.remove("hide");document.body.classList.add("hub-dockpad")});
  const listeners=[];let first=true;
@@ -135,12 +144,13 @@ function enter(id){clearUI();const key=OPT.app+"/"+id;
 }
 function setLive(on,t){const l=$("hub-live");if(!l)return;l.classList.toggle("on",on);$("hub-livet").textContent=t}
 function adminSheet(){const r=ROOM;if(!r)return;
- if(r.isAdmin){sheet(`<h3>총무 메뉴</h3><div class="btns"><button class="btn pri" data-hub="sharelink">이 방 링크 보내기</button><button class="btn" data-hub="toggleclose">${r.data._closed?"🔓 마감 풀기":"🔒 마감하기"}</button><button class="btn del" data-hub="wipe">전체 지우기</button><button class="btn full" data-hub="logout">총무 모드 끄기</button><button class="btn full" data-hub="close">닫기</button></div>`);return}
+ if(r.isAdmin){sheet(`<h3>총무 메뉴</h3><div class="btns"><button class="btn pri" data-hub="sharelink">이 방 링크 보내기</button><button class="btn full" data-hub="qr">QR 보여주기</button><button class="btn" data-hub="toggleclose">${r.data._closed?"🔓 마감 풀기":"🔒 마감하기"}</button><button class="btn del" data-hub="wipe">전체 지우기</button><button class="btn full" data-hub="logout">총무 모드 끄기</button><button class="btn full" data-hub="close">닫기</button></div>`);return}
  sheet(`<h3>총무 비밀번호</h3><input class="in" id="hub-apin" type="password" inputmode="numeric" placeholder="방 만들 때 정한 비밀번호"><div class="btns"><button class="btn pri" data-hub="login">확인</button><button class="btn full" data-hub="sharelink">이 방 링크 보내기</button><button class="btn full" data-hub="close">취소</button></div>`);setTimeout(()=>$("hub-apin")&&$("hub-apin").focus(),80)}
 
 async function clicks(e){const b=e.target.closest("button");if(!b)return;const s=b.dataset;
  if(s.share)return share(s.share,s.title,OPT.shareMsg);
  if(s.copy)return copy(s.copy);
+ if(s.qr){closeSheet();return qr(s.qr,s.title)}
  if(s.go){closeSheet();location.hash="r-"+s.go;return}
  if(s.forget){delete LS.rooms[s.forget];saveLs();return lobby()}
  const r=ROOM;
@@ -150,6 +160,7 @@ async function clicks(e){const b=e.target.closest("button");if(!b)return;const s
   case "close":return closeSheet();
   case "admin":return adminSheet();
   case "sharelink":closeSheet();return r&&r.share();
+  case "qr":closeSheet();return r&&qr(r.url,r.meta?r.meta.title:OPT.title);
   case "login":{const h=await sha(r.key+":"+$("hub-apin").value.trim());if(h===r.meta.pin){LS.admin[r.key]=h;saveLs();r.isAdmin=true;closeSheet();$("hub-adm").textContent="총무 ✓";r.refresh();toast("총무 모드")}else toast("비밀번호가 달라요");return}
   case "logout":delete LS.admin[r.key];saveLs();r.isAdmin=false;closeSheet();$("hub-adm").textContent="총무";return r.refresh();
   case "toggleclose":closeSheet();return r.set("_closed",r.data._closed?null:true);
@@ -161,7 +172,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="hub-a
 /* ---------- 메인 화면용 ---------- */
 async function recent(){return Object.entries(LS.rooms).sort((a,b)=>b[1].at-a[1].at)}
 
-window.Hub={start,esc,won,rid,toast,sheet,closeSheet,show,hideShow,copy,share,today,recent,init,
+window.Hub={start,qr,esc,won,rid,toast,sheet,closeSheet,show,hideShow,copy,share,today,recent,init,
  get pid(){return LS.pid},get room(){return ROOM},
  forget(k){delete LS.rooms[k];saveLs()}};
 })();
